@@ -143,6 +143,22 @@ t.test('alphabetic sequences with step count', async t => {
   t.strictSame(expand('{b..k..2}'), ['b', 'd', 'f', 'h', 'j'])
 })
 
+t.test('zero step count', async t => {
+  // a zero increment must be treated as 1, like bash does, otherwise the
+  // sequence loop never advances and expansion runs forever
+  const startTime = performance.now()
+  t.strictSame(expand('{1..2..0}'), ['1', '2'])
+  t.strictSame(expand('{1..2..-0}'), ['1', '2'])
+  t.strictSame(expand('{2..1..0}'), ['2', '1'])
+  t.strictSame(expand('{a..c..0}'), ['a', 'b', 'c'])
+  t.strictSame(expand('{c..a..0}'), ['c', 'b', 'a'])
+  const timeTaken = performance.now() - startTime
+  t.ok(
+    timeTaken < 1000,
+    `Expected time (${timeTaken}ms) to be less than 1000ms`,
+  )
+})
+
 // https://github.com/isaacs/brace-expansion/security/advisories/GHSA-7h2j-956f-4vf2
 t.test('sequence dos', async t => {
   const str = '{1..10}'.repeat(10)
